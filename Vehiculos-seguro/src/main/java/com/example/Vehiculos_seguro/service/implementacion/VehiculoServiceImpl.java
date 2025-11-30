@@ -5,7 +5,6 @@ import com.example.Vehiculos_seguro.repository.VehiculoRepository;
 import com.example.Vehiculos_seguro.service.VehiculoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -22,7 +21,7 @@ public class VehiculoServiceImpl implements VehiculoService {
 
     @Override
     public Optional<Vehiculo> obtenerVehiculoPorId(Long idVehiculo) {
-        return vehiculoRepository.findByidVehiculo(idVehiculo);
+        return vehiculoRepository.findById(idVehiculo);
     }
 
     @Override
@@ -32,44 +31,28 @@ public class VehiculoServiceImpl implements VehiculoService {
 
     @Override
     public Vehiculo guardarVehiculo(Vehiculo vehiculo) {
-        // Validar que no exista otro vehículo con la misma placa
-        if (vehiculoRepository.existsByPlaca(vehiculo.getPlaca())) {
-            throw new RuntimeException("Ya existe un vehículo con la placa: " + vehiculo.getPlaca());
-        }
         return vehiculoRepository.save(vehiculo);
     }
 
     @Override
-    public Vehiculo actualizarVehiculo(Long idVehiculo, Vehiculo vehiculoActualizado) {
-        try {
-            // Buscar el vehículo existente
-            Vehiculo vehiculoExistente = vehiculoRepository.findById(idVehiculo)
-                    .orElseThrow(() -> new Exception("Vehículo con ID " + idVehiculo + " no encontrado"));
-
-            // Actualizar campos
-            vehiculoExistente.setPlaca(vehiculoActualizado.getPlaca());
-            vehiculoExistente.setMarca(vehiculoActualizado.getMarca());
-            vehiculoExistente.setModelo(vehiculoActualizado.getModelo());
-            vehiculoExistente.setAno(vehiculoActualizado.getAno());
-            vehiculoExistente.setColor(vehiculoActualizado.getColor());
-
-            return vehiculoRepository.save(vehiculoExistente);
-        } catch (Exception e) {
-            throw new RuntimeException(e.getMessage());
+    public Vehiculo actualizarVehiculo(Long idVehiculo, Vehiculo vehiculo) {
+        Optional<Vehiculo> vehiculoExistente = vehiculoRepository.findById(idVehiculo);
+        if (vehiculoExistente.isPresent()) {
+            Vehiculo vehiculoActual = vehiculoExistente.get();
+            vehiculoActual.setPlaca(vehiculo.getPlaca());
+            vehiculoActual.setMarca(vehiculo.getMarca());
+            vehiculoActual.setModelo(vehiculo.getModelo());
+            vehiculoActual.setAno(vehiculo.getAno());
+            vehiculoActual.setColor(vehiculo.getColor());
+            vehiculoActual.setConductor(vehiculo.getConductor());
+            return vehiculoRepository.save(vehiculoActual);
         }
+        return null;
     }
 
     @Override
     public void eliminarVehiculo(Long idVehiculo) {
-        try {
-            // Verificar que el vehículo existe antes de eliminar
-            Vehiculo vehiculoExistente = vehiculoRepository.findById(idVehiculo)
-                    .orElseThrow(() -> new Exception("Vehículo con ID " + idVehiculo + " no encontrado"));
-
-            vehiculoRepository.deleteById(idVehiculo);
-        } catch (Exception e) {
-            throw new RuntimeException(e.getMessage());
-        }
+        vehiculoRepository.deleteById(idVehiculo);
     }
 
     @Override

@@ -30,4 +30,8 @@ public class Vehiculo {
     @Column(name = "color")
     private String color;
 
+    @OneToOne
+    @JoinColumn(name = "idConductor")
+    private Conductor conductor;
+
 }
