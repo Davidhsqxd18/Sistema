@@ -54,7 +54,7 @@ public class SeguroController {
             return ResponseEntity.badRequest().body(null);
         }
 
-        // Verificar que no existe un seguro con el mismo número de póliza
+        // Verifica que no existe un seguro con el mismo número de póliza
         if (seguroService.existeSeguroPorNumeroPoliza(seguro.getNumeroPoliza())) {
             return ResponseEntity.badRequest().body(null);
         }
